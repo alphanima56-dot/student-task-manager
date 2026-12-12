@@ -1,0 +1,37 @@
+{% extends "tasks/base.html" %}
+{% block title %}فهرست وظایف{% endblock %}
+{% block content %}
+<section class="intro">
+    <h1>فهرست وظایف من</h1>
+    <p>وظایف درسی و پروژه‌های خود را ثبت و مدیریت کنید.</p>
+</section>
+<div class="stats">
+    <div class="stat"><strong>{{ tasks.count }}</strong><span>مجموع وظایف</span></div>
+    <div class="stat"><strong>{% with done=tasks|dictsort:"is_completed" %}{{ done|length }}{% endwith %}</strong><span>قابل مشاهده</span></div>
+</div>
+{% if tasks %}
+<div class="task-list">
+{% for task in tasks %}
+    <article class="task-card {% if task.is_completed %}completed{% endif %}">
+        <div class="task-content">
+            <h3>{{ task.title }}</h3>
+            {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+            {% if task.due_date %}<small>تاریخ انجام: {{ task.due_date|date:"Y/m/d" }}</small>{% endif %}
+            <span class="status">{% if task.is_completed %}انجام شده{% else %}در حال انجام{% endif %}</span>
+        </div>
+        <div class="actions">
+            <form method="post" action="{% url 'task_toggle' task.pk %}">{% csrf_token %}
+                <button class="btn secondary" type="submit">{% if task.is_completed %}بازگردانی{% else %}تکمیل شد{% endif %}</button>
+            </form>
+            <a class="btn light" href="{% url 'task_update' task.pk %}">ویرایش</a>
+            <form method="post" action="{% url 'task_delete' task.pk %}" onsubmit="return confirm('آیا از حذف این وظیفه مطمئن هستید؟');">{% csrf_token %}
+                <button class="btn danger" type="submit">حذف</button>
+            </form>
+        </div>
+    </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty">هنوز هیچ وظیفه‌ای ثبت نشده است. از دکمه «وظیفه جدید» استفاده کنید.</div>
+{% endif %}
+{% endblock %}
